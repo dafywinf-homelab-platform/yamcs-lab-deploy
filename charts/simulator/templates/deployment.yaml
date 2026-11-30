@@ -8,6 +8,10 @@ metadata:
     {{- include "simulator.labels" . | nindent 4 }}
 spec:
   replicas: 1
+  # One spacecraft at a time: with the default rolling update the old and new pods both sent telemetry for a while,
+  # and Yamcs saw two interleaved sequence counts on the same APID (a SEQ_COUNT_JUMP event for every packet)
+  strategy:
+    type: Recreate
   revisionHistoryLimit: 3
   selector:
     matchLabels:
