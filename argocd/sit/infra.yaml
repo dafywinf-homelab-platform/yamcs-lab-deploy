@@ -1,0 +1,23 @@
+# SIT infrastructure: the SealedSecret with Yamcs' signing key (environments/sit/infra). Wave -1: before Yamcs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: yamcs-lab-sit-infra
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dafywinf-homelab-platform/yamcs-lab-deploy.git
+    targetRevision: main
+    path: environments/sit/infra
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: yamcs-lab-sit
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

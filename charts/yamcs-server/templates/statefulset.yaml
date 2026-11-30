@@ -1,0 +1,96 @@
+{{- if not .Values.image.repository }}{{ fail "image.repository is required" }}{{ end }}
+{{- if not .Values.image.tag }}{{ fail "image.tag is required (a release version, e.g. 1.1.0@sha256:...)" }}{{ end }}
+# One replica: the archive is a RocksDB database that only one Yamcs may open
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "yamcs-server.name" . }}
+  labels:
+    {{- include "yamcs-server.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  serviceName: {{ include "yamcs-server.name" . }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- include "yamcs-server.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "yamcs-server.labels" . | nindent 8 }}
+    spec:
+      securityContext:
+        # The image runs as 10001; fsGroup makes the volume writable by it
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      initContainers:
+        # Yamcs looks up the command host once, at start-up; if it can't, udp-out drops every command while still
+        # reporting OK. Wait until the name resolves (the Service exists) before starting Yamcs
+        - name: wait-for-tc-host
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c", "until getent hosts \"$YAMCS_TC_HOST\"; do echo \"waiting for $YAMCS_TC_HOST\"; sleep 2; done"]
+          env:
+            - name: YAMCS_TC_HOST
+              value: {{ .Values.tcHost | quote }}
+      containers:
+        - name: yamcs
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8090
+            - name: tm
+              containerPort: {{ .Values.telemetry.port }}
+              protocol: UDP
+          env:
+            - name: JAVA_OPTS
+              value: {{ .Values.javaOpts | quote }}
+            - name: YAMCS_TC_HOST
+              value: {{ .Values.tcHost | quote }}
+            - name: YAMCS_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretKeySecret }}
+                  key: secret-key
+            {{- range $name, $value := .Values.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          # /api answers once the HTTP server is up, which is the last thing Yamcs starts
+          startupProbe:
+            httpGet:
+              path: /api
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /api
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api
+              port: http
+            periodSeconds: 5
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /yamcs/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          {{- include "yamcs-server.selectorLabels" . | nindent 10 }}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.persistence.storageClassName }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}

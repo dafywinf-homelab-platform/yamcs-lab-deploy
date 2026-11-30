@@ -1,0 +1,17 @@
+# Defaults for the simulator. Each environment overrides these in environments/<env>/simulator.yaml.
+
+image:
+  repository: ""
+  # Release version, pinned to its digest: "1.1.0@sha256:...". Renovate updates both when a new release is published
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Where telemetry goes: Yamcs' telemetry Service, and its port
+tmHost: yamcs-server-tm
+tmPort: 10015
+# Port it receives commands on (Yamcs' udp-out sends here)
+tcPort: 10025
+# Packets per second
+rate: 1
+
+resources: {}

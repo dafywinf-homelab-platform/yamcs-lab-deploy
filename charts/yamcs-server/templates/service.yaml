@@ -1,0 +1,31 @@
+# HTTP (web UI and API), behind the Ingress
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "yamcs-server.name" . }}
+  labels:
+    {{- include "yamcs-server.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "yamcs-server.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+---
+# Telemetry in (UDP; Traefik only routes HTTP here, so this has its own Service)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "yamcs-server.name" . }}-tm
+  labels:
+    {{- include "yamcs-server.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.telemetry.serviceType }}
+  selector:
+    {{- include "yamcs-server.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: tm
+      port: {{ .Values.telemetry.port }}
+      targetPort: tm
+      protocol: UDP

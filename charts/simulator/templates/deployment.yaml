@@ -1,0 +1,41 @@
+{{- if not .Values.image.repository }}{{ fail "image.repository is required" }}{{ end }}
+{{- if not .Values.image.tag }}{{ fail "image.tag is required (a release version, e.g. 1.1.0@sha256:...)" }}{{ end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "simulator.name" . }}
+  labels:
+    {{- include "simulator.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- include "simulator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "simulator.labels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: simulator
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # Listens for commands on all interfaces; keeps sending telemetry (and counting errors) while Yamcs is down
+          args:
+            - --tm_host={{ .Values.tmHost }}
+            - --tm_port={{ .Values.tmPort }}
+            - --tc_host=0.0.0.0
+            - --tc_port={{ .Values.tcPort }}
+            - --rate={{ .Values.rate }}
+          ports:
+            - name: tc
+              containerPort: {{ .Values.tcPort }}
+              protocol: UDP
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

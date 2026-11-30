@@ -1,0 +1,40 @@
+# Defaults for Yamcs. Each environment overrides these in environments/<env>/yamcs-server.yaml.
+
+image:
+  repository: ""
+  # Release version, pinned to its digest: "1.1.0@sha256:...". Renovate updates both when a new release is published
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Where link udp-out sends commands (YAMCS_TC_HOST): the simulator's Service. Yamcs resolves it once at start-up and
+# silently drops commands if it didn't resolve then, so an init container waits until it does
+tcHost: simulator
+
+# Secret holding Yamcs' signing key (YAMCS_SECRET_KEY), under key secret-key
+secretKeySecret: yamcs-secret
+
+# Plain environment variables
+env: {}
+
+# RocksDB (the archive) uses memory outside the heap, so the heap gets half the limit
+javaOpts: -XX:MaxRAMPercentage=50
+
+resources: {}
+
+# The archive, at /yamcs/data. The PVC outlives the StatefulSet (Argo CD prunes the StatefulSet, not the PVC).
+# Set the class explicitly: the cluster has two default StorageClasses
+persistence:
+  storageClassName: longhorn
+  size: 5Gi
+
+# UDP port for telemetry (link udp-in). Service type ClusterIP: only senders inside the cluster; LoadBalancer gives
+# it an address from MetalLB for senders on the LAN
+telemetry:
+  port: 10015
+  serviceType: ClusterIP
+
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  # TLS from Traefik's default certificate (*.home.dafydd-winfield.uk)

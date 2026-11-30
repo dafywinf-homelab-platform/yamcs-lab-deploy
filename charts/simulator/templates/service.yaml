@@ -1,0 +1,15 @@
+# Commands from Yamcs (UDP). Yamcs' YAMCS_TC_HOST is this Service's name
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "simulator.name" . }}
+  labels:
+    {{- include "simulator.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "simulator.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: tc
+      port: {{ .Values.tcPort }}
+      targetPort: tc
+      protocol: UDP

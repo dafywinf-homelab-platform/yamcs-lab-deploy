@@ -1,0 +1,5 @@
+apiVersion: v2
+name: yamcs-server
+description: Yamcs from yamcs-lab (StatefulSet with its archive on a volume, Services for HTTP and telemetry, Ingress)
+type: application
+version: 1.0.0

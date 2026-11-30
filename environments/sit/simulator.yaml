@@ -1,0 +1,14 @@
+# The spacecraft simulator in SIT: replays a day of telemetry to Yamcs at 1 Hz, then idles (restart the pod to
+# replay). Renovate moves image.tag to each new release (version and digest) and merges it itself.
+image:
+  repository: ghcr.io/dafywinf/yamcs-simulator
+  tag: 1.0.0@sha256:858f5422826790b1683bb577142912cdf001466af447005757dacbc7bc5cddeb
+
+rate: 1
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

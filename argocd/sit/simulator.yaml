@@ -1,0 +1,28 @@
+# The simulator in SIT: the shared chart charts/simulator with environments/sit/simulator.yaml. Wave -1, so its
+# Service (Yamcs' command host) is created before Yamcs; Yamcs' init container also waits for the name.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: yamcs-lab-sit-simulator
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dafywinf-homelab-platform/yamcs-lab-deploy.git
+    targetRevision: main
+    path: charts/simulator
+    helm:
+      releaseName: simulator
+      valueFiles:
+        - ../../environments/sit/simulator.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: yamcs-lab-sit
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

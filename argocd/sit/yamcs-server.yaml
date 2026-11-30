@@ -1,0 +1,26 @@
+# Yamcs in SIT: charts/yamcs-server with environments/sit/yamcs-server.yaml. Synced automatically, so the release
+# Renovate merges into that file is deployed within Argo CD's poll (60 s + up to 10 s).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: yamcs-lab-sit-yamcs-server
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dafywinf-homelab-platform/yamcs-lab-deploy.git
+    targetRevision: main
+    path: charts/yamcs-server
+    helm:
+      releaseName: yamcs-server
+      valueFiles:
+        - ../../environments/sit/yamcs-server.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: yamcs-lab-sit
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

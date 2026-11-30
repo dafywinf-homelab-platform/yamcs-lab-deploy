@@ -1,0 +1,40 @@
+name: Validate
+
+# Renders every component in every environment and checks all manifests against the Kubernetes and CRD schemas.
+# Renovate only automerges a new release into an environment once this has passed on its PR.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/setup-helm@v5
+
+      # Each environments/<env>/<component>.yaml is rendered with charts/<component>
+      - name: Lint and render each component in each environment
+        run: |
+          mkdir -p rendered
+          for values in environments/*/*.yaml; do
+            env=$(basename "$(dirname "$values")")
+            component=$(basename "$values" .yaml)
+            helm lint "charts/$component" -f "$values" --strict
+            helm template "$component" "charts/$component" -f "$values" --namespace "yamcs-lab-$env" \
+              > "rendered/$env-$component.yaml"
+          done
+
+      - name: Check manifests against their schemas
+        run: |
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
+            | tar -xz kubeconform
+          ./kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered environments/*/infra argocd
