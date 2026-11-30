@@ -18,7 +18,7 @@
     },
     {
       "description": "Continuous delivery: a new yamcs-server or simulator release goes into SIT without review. Renovate pins the digest, opens the PR and merges it itself once Validate passes; Argo CD then deploys it",
-      "matchPackageNames": ["ghcr.io/dafywinf-homelab-platform/yamcs-server", "ghcr.io/dafywinf-homelab-platform/yamcs-simulator"],
+      "matchPackageNames": ["ghcr.io/dafywinf/yamcs-server", "ghcr.io/dafywinf/yamcs-simulator"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "pinDigests": true,
       "dependencyDashboardApproval": false,
