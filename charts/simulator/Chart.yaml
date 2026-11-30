@@ -2,4 +2,4 @@ apiVersion: v2
 name: simulator
 description: The yamcs-lab spacecraft simulator (Deployment, and a Service for the commands Yamcs sends it)
 type: application
-version: 1.0.0
+version: 1.0.1
