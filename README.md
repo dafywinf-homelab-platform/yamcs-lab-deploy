@@ -1,12 +1,12 @@
 # yamcs-lab-deploy
 
-Deployment configuration for [yamcs-lab](https://github.com/dafywinf-homelab-platform/yamcs-lab): which release of
+Deployment configuration for [yamcs-lab](https://github.com/dafywinf/yamcs-lab): which release of
 Yamcs and of the simulator runs in each environment. Argo CD deploys this repo to the homelab k3s cluster; Renovate
 keeps the versions current. Same pattern as
 [ddd-microservices-lab-deploy](https://github.com/dafywinf-homelab-platform/ddd-microservices-lab-deploy).
 
 How releases are made and reach this repo:
-[Release and delivery](https://github.com/dafywinf-homelab-platform/yamcs-lab/blob/main/docs/release-and-delivery.md).
+[Release and delivery](https://github.com/dafywinf/yamcs-lab/blob/main/docs/release-and-delivery.md).
 
 ## Layout
 
@@ -40,7 +40,7 @@ address).
 
 ## How a release reaches SIT
 
-1. yamcs-lab publishes `ghcr.io/dafywinf-homelab-platform/yamcs-server:<version>` or `yamcs-simulator:<version>`
+1. yamcs-lab publishes `ghcr.io/dafywinf/yamcs-server:<version>` or `yamcs-simulator:<version>`
    after each release and ticks "run again" on this repo's Dependency Dashboard.
 2. Renovate opens a PR here that changes `image.tag` to `<version>@sha256:<digest>`.
 3. **Validate** runs on the PR; when it passes, Renovate merges it (minor and patch releases; majors wait for
