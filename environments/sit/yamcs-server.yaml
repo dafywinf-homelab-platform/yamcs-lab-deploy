@@ -1,7 +1,7 @@
 # Yamcs in SIT. Renovate moves image.tag to each new release (version and digest) and merges it itself.
 image:
   repository: ghcr.io/dafywinf/yamcs-server
-  tag: 1.1.0@sha256:70564b1313035732629205e7b376f572f1acbd09bb0730aa79facc459bbce7f9
+  tag: 1.1.1@sha256:11aa7746962359c812c06c5ca033d2db96dd975a6323ff6eff855139b730b9da
 
 resources:
   requests:
